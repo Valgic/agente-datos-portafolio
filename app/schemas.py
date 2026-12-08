@@ -19,7 +19,9 @@ class RouteDecision(BaseModel):
         description="'datos' si se responde consultando la base; 'fuera_de_alcance' en otro caso."
     )
     reason: str = Field(description="Una frase corta que justifica la ruta.")
-    reply: str = Field(description="Solo para 'fuera_de_alcance': respuesta breve al usuario. Vacío si la ruta es 'datos'.")
+    reply: str = Field(
+        description="Solo para 'fuera_de_alcance': respuesta breve al usuario. Vacío si la ruta es 'datos'."
+    )
 
 
 class SQLDraft(BaseModel):

@@ -14,6 +14,7 @@ from ..schemas import QueryResult, SQLResult, VizResult, VizSpec
 from .base import load_prompt
 
 PIE_MAX_SLICES = 8
+MAX_SCALE_RATIO = 10  # series con magnitudes más distintas que esto no comparten eje
 
 
 def _pretty(column: str) -> str:
@@ -22,6 +23,20 @@ def _pretty(column: str) -> str:
 
 def table_config(title: str, result: QueryResult) -> dict[str, Any]:
     return {"type": "table", "title": title, "columns": result.columns, "rows": result.rows}
+
+
+def _same_scale(values: list[str], index: dict[str, int], result: QueryResult) -> list[str]:
+    """Un solo eje: descarta las series cuya magnitud no es comparable con la primera
+    (p. ej. ingresos en millones junto a un margen en %)."""
+
+    def peak(column: str) -> float:
+        return max((abs(r[index[column]]) for r in result.rows if r[index[column]] is not None), default=0.0)
+
+    reference = peak(values[0])
+    if reference == 0:
+        return values[:1]
+    return [values[0]] + [c for c in values[1:]
+                          if 1 / MAX_SCALE_RATIO <= peak(c) / reference <= MAX_SCALE_RATIO]
 
 
 def build_chart(spec: VizSpec, result: QueryResult) -> tuple[str, dict[str, Any]]:
@@ -35,7 +50,9 @@ def build_chart(spec: VizSpec, result: QueryResult) -> tuple[str, dict[str, Any]
                   if c in index and c != spec.label_column and result.column_types[index[c]] == "numero"]
         if spec.label_column not in index or not values or len(result.rows) < 2:
             kind = "table"
-        elif kind == "pie":
+        else:
+            values = _same_scale(values, index, result)
+        if kind == "pie":
             values = values[:1]
             column = values[0]
             if len(result.rows) > PIE_MAX_SLICES or any((r[index[column]] or 0) < 0 for r in result.rows):

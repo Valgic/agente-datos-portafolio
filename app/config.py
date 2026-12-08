@@ -27,10 +27,7 @@ class Settings:
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    load_dotenv(ROOT / ".env")  # también deja ANTHROPIC_API_KEY en el entorno para el SDK
-
-    # Si existe un rol de solo lectura para el agente, se usa; si no, las credenciales principales
-    # (la conexión igualmente se abre en modo READ ONLY).
+    load_dotenv(ROOT / ".env")  
     agent_user = os.getenv("SQL_AGENT_DB_USER")
     if agent_user:
         user, password = agent_user, os.environ["SQL_AGENT_DB_PASSWORD"]

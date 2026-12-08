@@ -27,6 +27,7 @@ logger = logging.getLogger("agente_datos")
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # Precarga el esquema para que la primera pregunta no pague ese costo.
+
     try:
         await run_in_threadpool(describe_schema)
     except DatabaseUnavailable as e:
@@ -62,9 +63,9 @@ def ask(request: AskRequest) -> dict[str, Any]:
     # Función síncrona a propósito: FastAPI la ejecuta en un hilo y no bloquea el event loop.
     try:
         answer = answer_question(request.question)
-    except Exception:
+    except Exception as e:
         logger.exception("Error inesperado procesando la pregunta")
-        raise HTTPException(status_code=500, detail="Error interno al procesar la pregunta.")
+        raise HTTPException(status_code=500, detail="Error interno al procesar la pregunta.") from e
     return answer.to_dict()
 
 

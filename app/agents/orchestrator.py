@@ -63,7 +63,8 @@ def answer_question(question: str) -> AgentAnswer:
             return answer
         except sql_agent.SQLAgentError as e:
             answer.sql, answer.error = e.sql, e.message
-            answer.summary = "No pude obtener los datos, ni siquiera después de reintentar. Prueba a reformular la pregunta."
+            answer.summary = ("No pude obtener los datos, ni siquiera después de reintentar. "
+                              "Prueba a reformular la pregunta.")
             return answer
 
         result = sql_result.result

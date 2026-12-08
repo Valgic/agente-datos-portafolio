@@ -204,6 +204,8 @@ async function ask(question) {
   if (!question) return;
   const button = $("#ask-button");
   button.disabled = true;
+  // La URL refleja la pregunta para poder compartirla: /?q=...
+  history.replaceState(null, "", `?q=${encodeURIComponent(question)}`);
   $("#result").hidden = false;
   $("#loading").hidden = false;
   $("#answer").hidden = true;
@@ -265,3 +267,9 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 
 loadStatus();
 loadExamples();
+
+const sharedQuestion = new URLSearchParams(location.search).get("q");
+if (sharedQuestion) {
+  $("#question").value = sharedQuestion;
+  ask(sharedQuestion);
+}

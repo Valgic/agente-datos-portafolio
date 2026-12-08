@@ -134,7 +134,9 @@ def build_customers(rng: random.Random, n: int, start: date) -> list[tuple]:
         if segment == "Consumidor":
             name = f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)} {rng.choice(LAST_NAMES)}"
         else:
-            name = f"{rng.choice(COMPANY_SUFFIXES)} {rng.choice(LAST_NAMES)} {rng.choice(['SA de CV', 'S de RL', 'SC'])}"
+            # El orden de las llamadas a rng importa: cambiarlo altera todos los datos generados.
+            prefix, surname = rng.choice(COMPANY_SUFFIXES), rng.choice(LAST_NAMES)
+            name = f"{prefix} {surname} {rng.choice(['SA de CV', 'S de RL', 'SC'])}"
         email = f"cliente{i:04d}@ejemplo.com"
         signup = start - timedelta(days=rng.randint(0, 3 * 365))
         rows.append((name, email, city, region, segment, signup))
@@ -155,8 +157,8 @@ def build_sales(rng: random.Random, n: int, start: date, end: date,
     day_weights = [SEASONALITY[d.month] * (1.15 if d.weekday() >= 5 else 1.0) for d in days]
     # Unos pocos clientes compran mucho más (distribución tipo Pareto).
     # Tope en 15 para que un solo cliente no acapare las ventas.
-    customer_weights = [min(rng.paretovariate(1.5), 15.0) * (3 if c[4] == "Corporativo" else 1.5 if c[4] == "Pyme" else 1)
-                        for c in customers]
+    segment_factor = {"Corporativo": 3.0, "Pyme": 1.5, "Consumidor": 1.0}
+    customer_weights = [min(rng.paretovariate(1.5), 15.0) * segment_factor[c[4]] for c in customers]
     # Productos baratos se venden más seguido.
     base_product_weights = [1 / (float(p[2]) ** 0.35) for p in products]
 

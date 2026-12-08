@@ -24,7 +24,7 @@ Sistema multi-agente de portafolio: el usuario hace una pregunta en lenguaje nat
 4. Nunca escribir secretos en código, logs ni commits. `.env` está en `.gitignore`.
 
 ## Restricciones del entorno
-- **No modificar** `docker-compose.yml`, `.env` ni `.gitignore`.
+- **No modificar** `.env` ni `.gitignore` sin pedirlo. En `docker-compose.yml` no tocar los servicios `db` ni `adminer` (el servicio `app` sí es del proyecto).
 - En Docker también corren `odoo18_web` y `odoo18_db`: **no tocarlos ni conectarse a ellos**. La base del proyecto es `agente_datos_db` en `localhost:5432` (Odoo está en otro puerto).
 
 ## Convenciones
@@ -33,7 +33,10 @@ Sistema multi-agente de portafolio: el usuario hace una pregunta en lenguaje nat
 - Comandos:
   - Cargar datos (borra y recrea las tablas): `.venv\Scripts\python scripts\seed_data.py`
   - Demo por consola: `.venv\Scripts\python scripts\ask_demo.py [--chart] ["pregunta"]`
-  - Tests (sin API ni BD): `.venv\Scripts\python -m unittest discover tests`
+  - Todo con Docker: `docker compose up -d --build` y luego `docker compose exec app python scripts/seed_data.py`
+  - Lint: `.venv\Scripts\python -m ruff check .`
+  - Tests: `.venv\Scripts\python -m pytest` (añade `RUN_DB_TESTS=1` para los de integración con PostgreSQL)
+  - `seed_data.py` es determinista: no cambies el orden de las llamadas a `rng` o cambiarán todos los datos.
   - Servidor + frontend: `.venv\Scripts\python -m uvicorn app.main:app --reload` → http://localhost:8000
 - API: `POST /api/ask {"question": "..."}`, `GET /api/health`, `GET /api/examples`; docs en `/docs`. El frontend (`frontend/`) se sirve en `/` y `/static`.
 - Modelo actual en `.env`: `CLAUDE_MODEL=claude-haiku-5-5` (el código usa `claude-opus-5-5` si falta la variable).
