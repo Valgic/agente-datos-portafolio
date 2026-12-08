@@ -35,8 +35,8 @@ jobs:
       RUN_DB_TESTS: "1"  # Claude se simula en los tests: no hace falta API key
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -53,5 +53,5 @@ jobs:
     name: Build de la imagen Docker
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t agente-datos .

@@ -25,7 +25,7 @@ Sistema multi-agente de portafolio: el usuario hace una pregunta en lenguaje nat
 
 ## Restricciones del entorno
 - **No modificar** `.env` ni `.gitignore` sin pedirlo. En `docker-compose.yml` no tocar los servicios `db` ni `adminer` (el servicio `app` sí es del proyecto).
-- En Docker también corren `odoo18_web` y `odoo18_db`: **no tocarlos ni conectarse a ellos**. La base del proyecto es `agente_datos_db` en `localhost:5432` (Odoo está en otro puerto).
+- La base del proyecto es el contenedor `agente_datos_db` en `localhost:5432`. No tocar ni conectarse a contenedores ajenos al proyecto.
 
 ## Convenciones
 - Código e identificadores en inglés; textos de UI, prompts y documentación en español.

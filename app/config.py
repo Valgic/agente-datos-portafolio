@@ -27,7 +27,7 @@ class Settings:
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    load_dotenv(ROOT / ".env")  
+    load_dotenv(ROOT / ".env")
     agent_user = os.getenv("SQL_AGENT_DB_USER")
     if agent_user:
         user, password = agent_user, os.environ["SQL_AGENT_DB_PASSWORD"]
