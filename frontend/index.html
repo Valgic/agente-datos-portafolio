@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pregúntale a tus datos</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <h1>Pregúntale a tus datos</h1>
+        <p class="subtitle">Haz una pregunta sobre las ventas y un equipo de agentes la convierte en SQL, la ejecuta y te devuelve un gráfico con su lectura.</p>
+      </div>
+      <div class="status" id="status" aria-live="polite">
+        <span class="dot" id="status-dot"></span><span id="status-text">Conectando…</span>
+      </div>
+    </header>
+
+    <form class="ask" id="ask-form" autocomplete="off">
+      <label class="visually-hidden" for="question">Pregunta</label>
+      <input id="question" name="question" type="text" maxlength="500" required
+             placeholder="Ej.: ¿Qué región vendió más en el último trimestre?">
+      <button type="submit" id="ask-button">Preguntar</button>
+    </form>
+    <div class="examples" id="examples" aria-label="Preguntas de ejemplo"></div>
+
+    <section class="result" id="result" hidden aria-live="polite">
+      <div class="loading" id="loading" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Los agentes están trabajando: orquestador → SQL → visualización…</span>
+      </div>
+
+      <article class="card" id="answer" hidden>
+        <p class="question" id="answer-question"></p>
+        <div class="message" id="answer-message"></div>
+
+        <div class="chart-wrap" id="chart-wrap" hidden>
+          <canvas id="chart" role="img"></canvas>
+        </div>
+
+        <details class="panel" id="data-panel" hidden>
+          <summary>Ver datos <span class="muted" id="data-count"></span></summary>
+          <div class="table-wrap" id="table-wrap"></div>
+        </details>
+
+        <details class="panel" id="sql-panel" hidden>
+          <summary>Cómo se obtuvo la respuesta</summary>
+          <p class="muted" id="sql-explanation"></p>
+          <pre><code id="sql-code"></code></pre>
+          <ol class="trace" id="trace"></ol>
+        </details>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

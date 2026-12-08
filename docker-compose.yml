@@ -1,0 +1,20 @@
+﻿services:
+  db:
+    image: postgres:16
+    container_name: agente_datos_db
+    env_file: .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer
+    container_name: agente_datos_adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
